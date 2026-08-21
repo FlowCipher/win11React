@@ -5,6 +5,11 @@
   background: initial;
 }
 
+:focus-visible {
+  outline: 2px solid #005fb8;
+  outline-offset: 2px;
+}
+
 body {
   margin: 0;
   padding: 0;
@@ -68,6 +73,17 @@ code {
 
 .notrans {
   transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 .z9900 {

@@ -1,0 +1,23 @@
+.spotify {
+  background: #121212;
+  color: #fff;
+  min-height: 320px;
+  min-width: 320px;
+  overflow: hidden;
+}
+
+.spotifyScreen {
+  background: #121212;
+  height: calc(100% - 2rem);
+  padding: 0.5rem;
+}
+
+.spotifyEmbed {
+  background: #121212;
+  border: 0;
+  border-radius: 8px;
+  display: block;
+  height: 100%;
+  min-height: 280px;
+  width: 100%;
+}
