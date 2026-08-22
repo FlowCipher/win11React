@@ -31,7 +31,7 @@ const appReducer = (state = defState, action: LegacyAction) => {
     if (action.payload && action.payload.startsWith("http")) {
       obj.url = action.payload;
     } else if (action.payload && action.payload.length != 0) {
-      obj.url = "https://www.bing.com/search?q=" + action.payload;
+      obj.url = "https://www.google.com/search?igu=1&q=" + action.payload;
     } else {
       obj.url = null;
     }

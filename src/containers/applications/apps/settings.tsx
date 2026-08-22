@@ -5,6 +5,7 @@ import {
 } from "../../../app/hooks";
 import { changeTheme } from "../../../actions";
 import { Image, ToolBar } from "../../../utils/general";
+import { publicAsset } from "../../../shared/assets/publicAsset";
 import LangSwitch from "./assets/Langswitch";
 import "./assets/settings.scss";
 import data from "./assets/settingsData.json";
@@ -71,10 +72,12 @@ export const Settings = () => {
             <div className="nav_top">
               <div className="account" onClick={() => setPage("Accounts")}>
                 <img
-                  src="img/settings/defAccount.webp"
-                  alt=""
+                  className="rounded-full"
+                  src={publicAsset("img/asset/prof.jpg")}
+                  alt={`${userName} profile photo`}
                   height={60}
                   width={60}
+                  style={{ objectFit: "cover" }}
                 />
                 <div>
                   <p>{userName}</p>
@@ -238,9 +241,12 @@ export const Settings = () => {
                           return (
                             <div key={i} className="accountsTop ">
                               <img
-                                src="img/settings/defAccount.webp"
-                                alt=""
+                                className="rounded-full"
+                                src={publicAsset("img/asset/prof.jpg")}
+                                alt={`${userName} profile photo`}
                                 width={90}
+                                height={90}
+                                style={{ objectFit: "cover" }}
                               />
                               <div>
                                 <p>{userName.toUpperCase()}</p>

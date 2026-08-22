@@ -118,6 +118,10 @@
   top: 0;
   width: auto;
 
+  > .uicon {
+    align-self: center;
+  }
+
   .btab {
     width: 176px;
     height: 100%;
@@ -131,10 +135,26 @@
     align-items: center;
     padding: 0 8px;
     font-size: 0.72em;
+    cursor: default;
+    opacity: 0.72;
+
+    .btabName {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    &[data-active="true"] {
+      opacity: 1;
+    }
 
     .uicon {
       color: var(--gray-txt);
     }
+  }
+
+  .newtabbtn {
+    color: var(--gray-txt);
   }
 }
 
@@ -173,6 +193,125 @@
 .bookbar {
   background: var(--bg1);
   color: var(--txt-col);
+}
+
+// Press/click feedback for the edge browser controls.
+.edgeBrowser {
+  .overTool > .uicon,
+  .btab .uicon,
+  .addressBar .uicon {
+    transition: transform 120ms ease;
+
+    &:active {
+      transform: scale(0.8);
+    }
+  }
+
+  .btab {
+    transition: transform 120ms ease, opacity 120ms ease;
+
+    &:active {
+      transform: scale(0.97);
+    }
+  }
+
+  .bookbar .prtclk,
+  .edgeQuick {
+    transition: transform 120ms ease, background 0.15s ease;
+
+    &:active {
+      transform: scale(0.92);
+    }
+  }
+}
+
+.edgeHome {
+  background: var(--bg0);
+  background-size: cover;
+  background-position: center;
+  color: #ffffff;
+  overflow-y: auto;
+  padding: 48px 24px;
+
+  .edgeHomeInner {
+    width: 100%;
+    max-width: 640px;
+  }
+
+  .edgeHomeTitle {
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 24px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  }
+
+  .edgeHomeSearch {
+    width: 100%;
+    max-width: 560px;
+    height: 44px;
+    background: var(--ipbar);
+    border: solid 1px var(--comp-txt);
+    border-radius: 22px;
+    box-shadow: 0 2px 6px var(--shd);
+    padding: 0 8px;
+
+    .uicon {
+      color: var(--med-txt);
+    }
+
+    input {
+      background: transparent;
+      color: var(--txt-col);
+      border: 0;
+      outline: none;
+      height: 100%;
+      font-size: 0.9rem;
+    }
+  }
+
+  .edgeHomeLabel {
+    align-self: flex-start;
+    margin: 32px 0 12px;
+    color: rgba(255, 255, 255, 0.85);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  }
+
+  .edgeHomeGrid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 16px;
+  }
+
+  .edgeQuick {
+    padding: 12px 6px;
+    border-radius: 8px;
+    transition: background 0.15s ease;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .edgeQuickIcon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--bg1);
+      box-shadow: 0 1px 4px var(--shd);
+      margin-bottom: 8px;
+    }
+
+    .edgeQuickName {
+      max-width: 88px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      text-align: center;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+    }
+  }
 }
 
 .cmdcont {

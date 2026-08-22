@@ -1,0 +1,13 @@
+- Fix no profile photo appearing in settings pfp
+- In browser add new tab feature
+-- Remove bing as home screen button link instead, create a custom minimal new home screen with quick links
+-- change my youtube embed link to follow the follwing embed rule for youtube to not block
+-- remove bing from bookmark bar
+- In MS store
+-- Add loading skeletons while the photos loads otherwise whole things shrinks and expands abruptly
+-- The download button is throwing error and leading to blue screen of death, fix it
+- In Ms Store
+-- loading skeleton for all the pages, movies games, apps
+-- link the apps to open in browser as embed, new tab
+-- link the featured games to link to the closest game page in the download section
+-- link the featured filsm to open the imdb in browser again in new tab

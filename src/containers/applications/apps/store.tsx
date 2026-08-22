@@ -35,6 +35,53 @@ const emap = (v: any) => {
   return v / 11;
 };
 
+// Featured app names -> real destinations opened as an embed in a new browser tab.
+const appLinks: Record<string, string> = {
+  netflix: "https://www.netflix.com",
+  whatsapp: "https://web.whatsapp.com",
+  telegram: "https://web.telegram.org",
+  facebook: "https://www.facebook.com",
+  "amazon prime": "https://www.primevideo.com",
+  office: "https://www.office.com",
+  lightroom: "https://lightroom.adobe.com",
+};
+
+const appLinkFor = (name: string) => {
+  const key = (name || "").toLowerCase();
+  return (
+    appLinks[key] ||
+    "https://www.google.com/search?igu=1&q=" + encodeURIComponent(name)
+  );
+};
+
+const imdbSearchFor = (name: string) =>
+  "https://www.imdb.com/find/?q=" + encodeURIComponent(name);
+
+// Score how closely a featured name matches a store item's name.
+const matchScore = (a: string, b: string) => {
+  a = (a || "").toLowerCase().trim();
+  b = (b || "").toLowerCase().trim();
+  if (!a || !b) return 0;
+  if (a === b) return 100;
+  if (b.includes(a) || a.includes(b)) return 80;
+  const bTokens = new Set(b.split(/\s+/));
+  const common = a.split(/\s+/).filter((w) => bTokens.has(w)).length;
+  return common * 10;
+};
+
+const findClosest = (name: string, items: any[]) => {
+  let best: any = null;
+  let bestScore = -1;
+  for (const item of items) {
+    const score = matchScore(name, item?.name || "");
+    if (score > bestScore) {
+      bestScore = score;
+      best = item;
+    }
+  }
+  return best;
+};
+
 export const MicroStore = () => {
   const apps = useSelector((state) => state.apps);
   const queryParams = new URLSearchParams(window.location.search);
@@ -113,6 +160,24 @@ export const MicroStore = () => {
 
       setTab(mntab);
     }
+  };
+
+  const openInBrowser = (url: string) => {
+    dispatch({ type: "EDGELINK", payload: url });
+  };
+
+  const openClosestGame = (name: string) => {
+    const catalog = (storeapps.length && storeapps) || storedata;
+    const games = catalog.filter((a: any) => a.type == "game");
+    const target = findClosest(name, games) || games[0];
+    if (target) {
+      setOpapp(target);
+      setPage(2);
+    }
+  };
+
+  const openMovie = (name: string) => {
+    openInBrowser(imdbSearchFor(name));
   };
 
   useEffect(() => {
@@ -194,7 +259,13 @@ export const MicroStore = () => {
             />
           </div>
           <div className="restWindow msfull win11Scroll" onScroll={frontScroll}>
-            {page == 0 ? <FrontPage /> : null}
+            {page == 0 ? (
+              <FrontPage
+                openInBrowser={openInBrowser}
+                openClosestGame={openClosestGame}
+                openMovie={openMovie}
+              />
+            ) : null}
             {page == 1 ? (
               <DownPage
                 action={action}
@@ -268,6 +339,7 @@ const DownPage = ({ action, apps }: any) => {
                 h={100}
                 src={item.icon}
                 ext
+                skeleton
               />
               <div className="capitalize text-xs font-semibold">
                 {item.name}
@@ -330,7 +402,9 @@ const DetailPage = ({ app }: any) => {
 
   const refresh = () => window.location.reload();
   const openApp = () => {
-    dispatch({ type: apps[app.icon].action, payload: "full" });
+    const installed = apps[app.icon];
+    if (installed && installed.action)
+      dispatch({ type: installed.action, payload: "full" });
   };
 
   useEffect(() => {
@@ -347,6 +421,7 @@ const DetailPage = ({ app }: any) => {
           h={100}
           src={app.icon}
           err="img/asset/mixdef.jpg"
+          skeleton
         />
         <div className="flex flex-col items-center text-center relative">
           <div className="text-2xl font-semibold mt-6">{app.name}</div>
@@ -401,10 +476,12 @@ const DetailPage = ({ app }: any) => {
                     <Image
                       key={i}
                       className="mr-2 rounded"
+                      sw={445}
                       h={250}
                       src={x}
                       ext
                       err="img/asset/mixdef.jpg"
+                      skeleton
                     />
                   ))}
               </div>
@@ -468,6 +545,7 @@ const FrontPage = (props: any) => {
   const gamerib = useSelector((state) => state.globals.gamerib);
   const movrib = useSelector((state) => state.globals.movrib);
   const { t, i18n } = useTranslation();
+  const { openInBrowser, openClosestGame, openMovie } = props;
 
   return (
     <div className="pagecont w-full absolute top-0">
@@ -476,6 +554,9 @@ const FrontPage = (props: any) => {
         className="frontPage w-full"
         src="img/store/lucacover.jpg"
         ext
+        cover
+        skeleton
+        sh={280}
       />
       <div className="panelName absolute m-6 text-xl top-0">Home</div>
       <div className="w-full overflow-x-scroll noscroll overflow-y-hidden -mt-16">
@@ -493,8 +574,10 @@ const FrontPage = (props: any) => {
                     className="mx-1 dpShad rounded"
                     var={x}
                     h={100}
+                    sw={178}
                     dir="store/float"
                     src={x}
+                    skeleton
                   />
                 </a>
               ) : (
@@ -503,8 +586,10 @@ const FrontPage = (props: any) => {
                   className="mx-1 dpShad rounded"
                   var={x}
                   h={100}
+                  sw={178}
                   dir="store/float"
                   src={x}
+                  skeleton
                 />
               );
             })}
@@ -524,12 +609,25 @@ const FrontPage = (props: any) => {
             apprib.map((x: any, i: any) => {
               var stars = 3 + ((x.charCodeAt(0) + x.charCodeAt(1)) % 3);
               return (
-                <div key={i} className="ribcont rounded my-auto p-2 pb-2">
+                <div
+                  key={i}
+                  className="ribcont rounded my-auto p-2 pb-2 prtclk handcr"
+                  onClick={() => openInBrowser(appLinkFor(x))}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ")
+                      openInBrowser(appLinkFor(x));
+                  }}
+                >
                   <Image
                     className="mx-1 py-1 mb-2 rounded"
                     w={120}
+                    h={120}
                     dir="store/apps"
                     src={x}
+                    cover
+                    skeleton
                   />
                   <div className="capitalize text-xs font-semibold">{x}</div>
                   <div className="flex mt-2 items-center">
@@ -575,12 +673,24 @@ const FrontPage = (props: any) => {
             gamerib.map((x: any, i: any) => {
               var stars = 3 + ((x.charCodeAt(0) + x.charCodeAt(1)) % 3);
               return (
-                <div key={i} className="ribcont rounded my-auto p-2 pb-2">
+                <div
+                  key={i}
+                  className="ribcont rounded my-auto p-2 pb-2 prtclk handcr"
+                  onClick={() => openClosestGame(x)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") openClosestGame(x);
+                  }}
+                >
                   <Image
                     className="mx-1 py-1 mb-2 rounded"
                     w={120}
+                    h={120}
                     dir="store/games"
                     src={x}
+                    cover
+                    skeleton
                   />
                   <div className="capitalize text-xs font-semibold">{x}</div>
                   <div className="flex mt-2 items-center">
@@ -626,12 +736,24 @@ const FrontPage = (props: any) => {
             movrib.map((x: any, i: any) => {
               var stars = 3 + ((x.charCodeAt(0) + x.charCodeAt(1)) % 3);
               return (
-                <div key={i} className="ribcont rounded my-auto p-2 pb-2">
+                <div
+                  key={i}
+                  className="ribcont rounded my-auto p-2 pb-2 prtclk handcr"
+                  onClick={() => openMovie(x)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") openMovie(x);
+                  }}
+                >
                   <Image
                     className="mx-1 py-1 mb-2 rounded"
                     w={120}
+                    h={120}
                     dir="store/movies"
                     src={x}
+                    cover
+                    skeleton
                   />
                   <div className="capitalize text-xs font-semibold">{x}</div>
                   <div className="flex mt-2 items-center">

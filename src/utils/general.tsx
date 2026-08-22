@@ -177,16 +177,23 @@ export const Icon = (props: any) => {
 
 export const Image = (props: any) => {
   const dispatch = useDispatch();
-  var src = publicAsset(
-    `img/${(props.dir ? props.dir + "/" : "") + props.src}.png`
-  );
-  if (props.ext != null) {
-    src = publicAsset(props.src);
-  }
-
   const fallbackSrc = publicAsset(props.err || "img/asset/mixdef.jpg");
 
+  var src;
+  if (props.ext != null) {
+    src = props.src ? publicAsset(props.src) : fallbackSrc;
+  } else {
+    src =
+      props.src != null
+        ? publicAsset(`img/${(props.dir ? props.dir + "/" : "") + props.src}.png`)
+        : fallbackSrc;
+  }
+
+  const [loaded, setLoaded] = useState(false);
+  const showSkeleton = props.skeleton != null && !loaded;
+
   const errorHandler = (e: any) => {
+    setLoaded(true);
     if (e.currentTarget.dataset.fallbackApplied !== "true") {
       e.currentTarget.dataset.fallbackApplied = "true";
       e.currentTarget.src = fallbackSrc;
@@ -222,6 +229,7 @@ export const Image = (props: any) => {
         backgroundImage: props.back && `url(${src})`,
       }}
       data-back={props.back != null}
+      data-loaded={showSkeleton ? "false" : "true"}
       onClick={props.onClick || (props.click && clickDispatch)}
       data-action={props.click}
       data-payload={props.payload}
@@ -231,6 +239,13 @@ export const Image = (props: any) => {
       onKeyDown={interactive ? keyboardClick : undefined}
       aria-label={interactive ? props.label || props.alt : undefined}
     >
+      {showSkeleton ? (
+        <div
+          className="imgSkeleton"
+          style={{ width: props.w ?? props.sw, height: props.h ?? props.sh }}
+          aria-hidden="true"
+        />
+      ) : null}
       {!props.back ? (
         props.lazy ? (
           <LazyLoadImage
@@ -241,7 +256,9 @@ export const Image = (props: any) => {
             loading={props.lazy ? "lazy" : undefined}
             src={src}
             alt={props.alt || ""}
+            style={props.cover ? { objectFit: "cover" } : undefined}
             onError={errorHandler}
+            onLoad={() => setLoaded(true)}
           />
         ) : (
           <img
@@ -252,7 +269,9 @@ export const Image = (props: any) => {
             loading={props.lazy ? "lazy" : undefined}
             src={src}
             alt={props.alt || ""}
+            style={props.cover ? { objectFit: "cover" } : undefined}
             onError={errorHandler}
+            onLoad={() => setLoaded(true)}
           />
         )
       ) : null}

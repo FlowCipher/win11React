@@ -1,6 +1,10 @@
 const absoluteUrlPattern = /^(?:[a-z]+:)?\/\//i;
 
 export const publicAsset = (path: string) => {
+  if (!path || typeof path !== "string") {
+    return "";
+  }
+
   if (absoluteUrlPattern.test(path) || path.startsWith("data:")) {
     return path;
   }
